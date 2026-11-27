@@ -205,7 +205,8 @@ export function DocsPage() {
     document.title = `${title} · Biny`;
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (meta) meta.content = description;
-  }, [title, description]);
+    if (!window.location.hash) window.scrollTo({ top: 0 });
+  }, [title, description, slug]);
 
   return <DocsLayout key={slug} page={page} slug={slug} />;
 }

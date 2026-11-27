@@ -13,7 +13,17 @@ function focusableElements(root: ParentNode): HTMLElement[] {
     .filter((element) => element.tabIndex >= 0 && !element.matches(":disabled") && !element.closest("[inert]") && element.getClientRects().length > 0);
 }
 
-export function BinyWindow({ variant }: { variant?: "computer" }) {
+export type BinyWindowControl =
+  | { kind: "session"; sessionId: string; skipToWait?: boolean; seq: number }
+  | { kind: "inspector"; label: string; seq: number };
+
+export function BinyWindow({
+  variant,
+  control,
+}: {
+  variant?: "computer";
+  control?: BinyWindowControl | null;
+}) {
   const computer = variant === "computer";
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 640px)").matches);
   const width = computer ? 1000 : compact ? COMPACT_WIDTH : CLIENT_WIDTH;
@@ -48,6 +58,21 @@ export function BinyWindow({ variant }: { variant?: "computer" }) {
   const send = useCallback((command: DemoCommand["command"]) => {
     iframeRef.current?.contentWindow?.postMessage({ source: "biny-website", command } satisfies DemoCommand, window.location.origin);
   }, []);
+
+  useEffect(() => {
+    if (!control || !ready) return;
+    if (control.kind === "session") {
+      iframeRef.current?.contentWindow?.postMessage(
+        { source: "biny-website-control", action: "session", sessionId: control.sessionId, skipToWait: control.skipToWait },
+        window.location.origin
+      );
+    } else if (control.kind === "inspector") {
+      iframeRef.current?.contentWindow?.postMessage(
+        { source: "biny-website-control", action: "inspector", label: control.label },
+        window.location.origin
+      );
+    }
+  }, [control, ready]);
 
   const clearLoadTimer = useCallback(() => {
     if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);

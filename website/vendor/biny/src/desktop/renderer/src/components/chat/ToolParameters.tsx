@@ -8,6 +8,13 @@ export function ToolParameters({ args, toolName }: { args: unknown; toolName?: s
   const fields = args !== null && typeof args === "object" && !Array.isArray(args)
     ? Object.entries(args as Record<string, unknown>) : [["arguments", args] as const];
   const language = args !== null && typeof args === "object" && "language" in args && typeof args.language === "string" ? args.language : undefined;
+  const filePath = args !== null && typeof args === "object"
+    ? (typeof (args as Record<string, unknown>).path === "string"
+        ? (args as Record<string, unknown>).path as string
+        : typeof (args as Record<string, unknown>).file_path === "string"
+          ? (args as Record<string, unknown>).file_path as string
+          : undefined)
+    : undefined;
   const isBlock = ([name, value]: readonly [string, unknown]): boolean => {
     if (value !== null && typeof value === "object") return true;
     if (typeof value !== "string") return false;
@@ -24,7 +31,7 @@ export function ToolParameters({ args, toolName }: { args: unknown; toolName?: s
     </div>)}</dl> : null}
     {blocks.map(([name, value]) => <div className="tool-parameter is-block" key={name}>
       <span className="tool-parameter-name">{name}</span>
-      <ToolCodeBlock label={`参数 ${name}`} copyLabel={`复制参数 ${name}`} text={typeof value === "string" ? value : JSON.stringify(value, null, 2)} language={typeof value === "object" ? "json" : parameterLanguage(name, language)} dashed />
+      <ToolCodeBlock label={`参数 ${name}`} copyLabel={`复制参数 ${name}`} text={typeof value === "string" ? value : JSON.stringify(value, null, 2)} language={typeof value === "object" ? "json" : parameterLanguage(name, language)} filePath={typeof value === "string" && /^(content|old_string|new_string)$/iu.test(name) ? filePath : undefined} dashed />
     </div>)}
     {!fields.length ? <p className="tool-parameters-empty">无参数</p> : null}
   </section>;

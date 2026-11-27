@@ -147,7 +147,7 @@ const scenarios: DemoScenario[] = [
   {
     id: "fix",
     title: "修复登录超时",
-    permissionMode: "每次询问",
+    permissionMode: "默认全开",
     usage: "预置示例 · 已完成",
     steps: [
       { kind: "user", text: "登录接口偶发超时，先定位原因再改，测试文件别动。" },
@@ -189,16 +189,6 @@ const scenarios: DemoScenario[] = [
         name: "修改文件",
         summary: "src/auth/session.ts",
         durationLabel: "0.1 秒",
-        permission: {
-          title: "修改文件",
-          details: "Biny 想要修改工作区中的 1 个文件。",
-          target: "src/auth/session.ts",
-          risk: "medium",
-          riskLabel: "中风险",
-          requireFullYes: false,
-          deniedReply:
-            "好，不动这个文件。改动我已经写成 patch，你可以自己决定要不要应用；也可以让我换个方案，只改 `src/http/client.ts` 里的重试逻辑。"
-        },
         diff: {
           path: "src/auth/session.ts",
           added: 5,

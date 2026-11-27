@@ -77,7 +77,7 @@ export function createDesktopDemo(options: Options = {}) {
   const documents = new Map<string, DesktopSessionDocument>();
   let selectedId: string | undefined = options.initialSessionId ?? "memory";
   let model = models[0]!;
-  let permissionMode: DesktopWorkspaceSnapshot["permissionMode"] = "ask";
+  let permissionMode: DesktopWorkspaceSnapshot["permissionMode"] = "full-access";
   let cancelTimer: (() => void) | undefined;
   let epoch = 0;
   let pendingReplay: string | undefined;
@@ -230,6 +230,14 @@ export function createDesktopDemo(options: Options = {}) {
   } }) as DesktopApi;
   return {
     api, replay, get status() { return status; },
+    select(id: string) {
+      if (!documents.has(id)) return;
+      if (run && ["playing", "paused", "waiting"].includes(status)) publish({ type: "run.cancelled", durationMs: 0, reason: "切换会话" });
+      stop();
+      selectedId = id;
+      setStatus("done");
+      emit("onSessionHandoff", { projectId: project.id, sessionId: id });
+    },
     showBrowser() { emit("onBrowserOpenRequest", project.id); },
     toggleSidebar() { emit("onMenuAction", "toggle-sidebar"); },
     start() { if (status === "idle" && !pendingReplay) replay(); },

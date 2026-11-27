@@ -50,9 +50,9 @@
 .docs-nav-group > p { margin: 0 0 8px 12px; font-size: 11px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.05em; }
 .docs-nav-group a { display: block; padding: 8px 12px; color: var(--ink-2); border-radius: 6px; }
 .docs-navigation a:hover { color: var(--ink); background: var(--canvas-alt); }
-.docs-navigation a[aria-current="page"] { color: var(--ink); background: var(--selected); box-shadow: inset 2px 0 var(--ink-2); font-weight: 600; }
-.docs-content { min-width: 0; max-width: 710px; }
-.docs-article h1, .docs-search-results h1, .docs-not-found h1 { font-family: var(--site-font-display); font-size: clamp(29px, 3vw, 38px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.22; margin: 0; overflow-wrap: anywhere; }
+.docs-navigation a[aria-current="page"] { color: var(--accent); background: var(--accent-bg); box-shadow: inset 2.5px 0 var(--accent); font-weight: 650; }
+.docs-content { min-width: 0; max-width: 720px; }
+.docs-article h1, .docs-search-results h1, .docs-not-found h1 { font-family: var(--site-font-display); font-size: clamp(29px, 3vw, 38px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.2; margin: 0; color: var(--heading-ink); overflow-wrap: anywhere; }
 .docs-article .docs-lead { margin: 18px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.9; }
 .docs-article header { margin-bottom: 42px; }
 .docs-section { margin-top: 40px; scroll-margin-top: calc(var(--nav-height, 72px) + 12px); }

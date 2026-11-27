@@ -1,0 +1,955 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MacDesktopStage — Authentic macOS Sequoia Desktop + Real Biny + Native pi-tui + Finder
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.mac-stage-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.mac-intent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mac-intent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.mac-intent-pill:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.mac-intent-pill.is-active {
+  background: var(--action-bg);
+  color: var(--action-ink);
+  border-color: var(--action-bg);
+  font-weight: 600;
+}
+
+/* ── macOS Sequoia Display & Layered Horizon Wallpaper ── */
+.mac-desktop-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: clamp(640px, 78vh, 790px);
+  border-radius: 18px;
+  overflow: clip;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 36px 90px -24px rgba(0, 0, 0, 0.72);
+  background:
+    radial-gradient(120% 75% at 50% 108%, rgba(217, 119, 68, 0.28) 0%, rgba(124, 58, 138, 0.22) 34%, transparent 66%),
+    radial-gradient(95% 75% at 18% 18%, rgba(45, 88, 168, 0.42), transparent 62%),
+    radial-gradient(85% 70% at 84% 24%, rgba(32, 68, 138, 0.36), transparent 60%),
+    linear-gradient(180deg, #0a1020 0%, #131f3a 56%, #1d2642 100%);
+  user-select: none;
+}
+
+.mac-wallpaper-horizon {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  background:
+    radial-gradient(80% 90% at 50% 20%, rgba(88, 128, 214, 0.24), transparent 70%),
+    linear-gradient(180deg, rgba(22, 34, 62, 0.55) 0%, rgba(11, 16, 30, 0.88) 100%);
+  filter: blur(16px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root:not([data-theme="dark"]) .mac-desktop-frame {
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 30px 76px -26px rgba(15, 23, 42, 0.26);
+  background:
+    radial-gradient(115% 70% at 50% 108%, rgba(246, 186, 142, 0.48) 0%, rgba(164, 196, 244, 0.38) 42%, transparent 70%),
+    radial-gradient(90% 75% at 20% 14%, rgba(118, 168, 238, 0.45), transparent 62%),
+    linear-gradient(180deg, #b8cef0 0%, #d4e2f6 58%, #e8e2dc 100%);
+}
+
+:root:not([data-theme="dark"]) .mac-wallpaper-horizon {
+  background:
+    radial-gradient(80% 90% at 50% 20%, rgba(255, 255, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, rgba(168, 198, 238, 0.4) 0%, rgba(212, 224, 242, 0.72) 100%);
+}
+
+.mac-desktop-frame.is-dragging iframe {
+  pointer-events: none !important;
+}
+
+/* ── Native macOS Menu Bar ── */
+.mac-menubar {
+  position: relative;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  padding: 0 14px;
+  background: rgba(14, 18, 28, 0.54);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--site-font-sans);
+  font-size: 12.5px;
+  flex: none;
+}
+
+:root:not([data-theme="dark"]) .mac-menubar {
+  background: rgba(246, 248, 252, 0.62);
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+  color: #111827;
+}
+
+.mac-menubar-left,
+.mac-menubar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.mac-menubar-right {
+  gap: 11px;
+}
+
+.mac-menu-anchor {
+  position: relative;
+}
+
+.mac-menu-item {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  cursor: default;
+}
+
+.mac-menu-item.is-bold {
+  font-weight: 700;
+}
+
+.mac-menu-item:hover,
+.mac-menu-item.is-open {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:root:not([data-theme="dark"]) .mac-menu-item:hover,
+:root:not([data-theme="dark"]) .mac-menu-item.is-open {
+  background: rgba(15, 23, 42, 0.09);
+}
+
+.mac-menu-popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 216px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(30, 32, 38, 0.94);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+:root:not([data-theme="dark"]) .mac-menu-popup {
+  background: rgba(252, 252, 254, 0.95);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+}
+
+.mac-menu-popup button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: default;
+}
+
+.mac-menu-popup button:hover {
+  background: #0a84ff;
+  color: #ffffff;
+}
+
+.mac-menu-popup kbd {
+  font-family: inherit;
+  font-size: 11.5px;
+  opacity: 0.65;
+}
+
+.mac-menu-sep {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(128, 128, 128, 0.24);
+}
+
+.mac-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.92;
+}
+
+button.mac-status-icon {
+  cursor: pointer;
+}
+
+button.mac-status-icon:hover {
+  background: rgba(128, 128, 128, 0.18);
+}
+
+.mac-clock {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Desktop Workspace ── */
+.mac-desktop-workspace {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: clip;
+}
+
+.mac-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+}
+
+:root:not([data-theme="dark"]) .mac-empty-hint {
+  color: #334155;
+}
+
+/* ── macOS Window Chrome & Elevation ── */
+.mac-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: clip;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.45),
+    0 18px 44px rgba(0, 0, 0, 0.42);
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.mac-window.is-focused {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.55),
+    0 32px 76px rgba(0, 0, 0, 0.64);
+}
+
+:root:not([data-theme="dark"]) .mac-window.is-focused {
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 28px 66px rgba(15, 23, 42, 0.28);
+}
+
+.mac-tl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mac-tl {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.5px solid rgba(0, 0, 0, 0.22);
+  background: rgba(128, 128, 128, 0.42);
+  color: transparent;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mac-window.is-focused .mac-tl.is-close,
+.mac-tl-group:hover .mac-tl.is-close {
+  background: #ff5f57;
+}
+.mac-window.is-focused .mac-tl.is-min,
+.mac-tl-group:hover .mac-tl.is-min {
+  background: #febc2e;
+}
+.mac-window.is-focused .mac-tl.is-max,
+.mac-tl-group:hover .mac-tl.is-max {
+  background: #28c840;
+}
+
+.mac-tl-group:hover .mac-tl {
+  color: rgba(0, 0, 0, 0.72);
+}
+
+/* ── 1. Biny.app (Real vendor/biny Electron Window) ── */
+.mac-biny-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  overflow: clip;
+}
+
+.mac-biny-traffic-overlay {
+  position: absolute;
+  z-index: 25;
+}
+
+.mac-biny-drag-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  z-index: 20;
+  cursor: grab;
+}
+
+.mac-biny-drag-right {
+  position: absolute;
+  top: 0;
+  left: 52%;
+  right: 48px;
+  height: 36px;
+  z-index: 20;
+  cursor: grab;
+}
+
+.mac-biny-drag-top:active,
+.mac-biny-drag-right:active {
+  cursor: grabbing;
+}
+
+.mac-biny-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+.mac-biny-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.mac-biny-poster.is-hidden {
+  opacity: 0;
+}
+
+.mac-biny-mini-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 22;
+  display: flex;
+  gap: 5px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.mac-biny-stage:hover .mac-biny-mini-controls {
+  opacity: 1;
+}
+
+.mac-biny-mini-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 30, 30, 0.9);
+  color: #d4d4d4;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* ── 2. Native macOS Terminal.app + 1:1 Character-Grid pi-tui ── */
+.mac-term-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  color: #ededed;
+}
+
+.mac-std-titlebar {
+  display: grid;
+  grid-template-columns: 68px 1fr 68px;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  background: #28282a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: grab;
+  flex: none;
+}
+
+.mac-std-titlebar:active {
+  cursor: grabbing;
+}
+
+.mac-std-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--site-font-sans);
+  font-size: 12px;
+  font-weight: 550;
+  color: #b4b4b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pure Monospace pi-tui Screen (palettes.ts exact hex tokens) */
+.ptui-root {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1a1a1a;
+  color: #ededed;
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, var(--site-font-mono);
+  font-size: 11px;
+  line-height: 1.48;
+  outline: none;
+  user-select: text;
+}
+
+.ptui-accent { color: #74b6fb; }
+.ptui-ok { color: #6fd99b; }
+.ptui-warn { color: #f2b544; }
+.ptui-muted { color: #b8b8b8; }
+.ptui-dim { color: #a3a3a3; }
+
+.ptui-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ptui-shell-cmd {
+  color: #ededed;
+}
+
+/* WelcomeComponent rounded box */
+.ptui-welcome {
+  padding: 5px 9px;
+  border: 1px solid #3b3b3b;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* UserMessageComponent (#242424 full-width surface block, no web bubble radius) */
+.ptui-user-block {
+  padding: 6px 9px;
+  background: #242424;
+  color: #ededed;
+}
+
+.ptui-thinking,
+.ptui-notice {
+  padding-left: 4px;
+  color: #b8b8b8;
+}
+
+.ptui-tool {
+  display: flex;
+  flex-direction: column;
+}
+
+.ptui-tool-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ptui-tool-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ptui-tool-left {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ptui-verb {
+  color: #ededed;
+  font-weight: 700;
+}
+
+.ptui-tool-details {
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  line-height: 1.48;
+}
+
+.ptui-detail-line {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ptui-lineno {
+  color: #737373;
+}
+
+.ptui-detail-line.is-add {
+  color: #6fd99b;
+}
+
+.ptui-detail-line.is-del {
+  color: #f28b82;
+}
+
+.ptui-assistant {
+  padding-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #ededed;
+}
+
+.ptui-assistant p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.ptui-inline-code {
+  color: #f2b544;
+  font-family: inherit;
+}
+
+/* StatusIndicatorComponentWorkedDivider */
+.ptui-worked-divider {
+  display: flex;
+  align-items: center;
+  color: #737373;
+  font-size: 11px;
+}
+
+.ptui-worked-divider i {
+  flex: 1;
+  height: 1px;
+  background: #333333;
+}
+
+/* Native /resume Session Dialog inside TUI */
+.ptui-dialog {
+  margin: 0 12px 6px;
+  padding: 6px 8px;
+  border: 1px solid #525252;
+  border-radius: 6px;
+  background: #202020;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ptui-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+  border-bottom: 1px solid #333333;
+  font-size: 11px;
+}
+
+.ptui-dialog-head button {
+  border: 0;
+  background: transparent;
+  color: #a3a3a3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ptui-dialog-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #ededed;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ptui-dialog-row:hover,
+.ptui-dialog-row.is-selected {
+  background: #343434;
+}
+
+/* BinyEditor rounded terminal input box */
+.ptui-editor-wrap {
+  padding: 4px 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ptui-editor-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #525252;
+  border-radius: 6px;
+  background: #1a1a1a;
+}
+
+.ptui-editor-box:focus-within {
+  border-color: #74b6fb;
+}
+
+.ptui-prompt-mark {
+  color: #74b6fb;
+  font-weight: 700;
+}
+
+.ptui-editor-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #ededed;
+  font: inherit;
+}
+
+.ptui-editor-box input::placeholder {
+  color: #6b6b6b;
+}
+
+.ptui-inline-trigger {
+  padding: 1px 6px;
+  border: 1px solid #3b3b3b;
+  border-radius: 4px;
+  background: #242424;
+  color: #74b6fb;
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.ptui-inline-trigger:hover {
+  border-color: #74b6fb;
+}
+
+.ptui-slash-menu {
+  padding: 4px 6px;
+  border: 1px solid #3b3b3b;
+  border-radius: 5px;
+  background: #202020;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ptui-slash-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ptui-slash-menu button:hover {
+  background: #2c2c2c;
+}
+
+/* FooterComponent two-line bar */
+.ptui-footer {
+  padding: 4px 14px 8px;
+  color: #a3a3a3;
+  font-size: 10.5px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+
+.ptui-footer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ── 3. Finder Window Wrapper ── */
+.mac-finder-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+.mac-finder-window > .finder-app {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mac-finder-window .finder-toolbar,
+.mac-finder-window .finder-sidebar-traffic {
+  cursor: grab;
+}
+
+.mac-finder-window .finder-toolbar:active,
+.mac-finder-window .finder-sidebar-traffic:active {
+  cursor: grabbing;
+}
+
+.mac-finder-window .finder-list,
+.mac-finder-window .finder-preview {
+  max-height: none;
+}
+
+/* Resize Handles */
+.mac-rh {
+  position: absolute;
+  z-index: 40;
+}
+.mac-rh.is-e { top: 28px; right: 0; bottom: 12px; width: 6px; cursor: ew-resize; }
+.mac-rh.is-w { top: 28px; left: 0; bottom: 12px; width: 6px; cursor: ew-resize; }
+.mac-rh.is-s { left: 12px; right: 12px; bottom: 0; height: 6px; cursor: ns-resize; }
+.mac-rh.is-se { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.mac-rh.is-sw { left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+
+/* ── Native macOS Frosted Glass Dock ── */
+.mac-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 7px;
+  border-radius: 17px;
+  background: rgba(34, 40, 54, 0.46);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 16px 38px rgba(0, 0, 0, 0.48);
+}
+
+:root:not([data-theme="dark"]) .mac-dock {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.2);
+}
+
+.mac-dock-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1.7, 0.36, 1);
+}
+
+.mac-dock-btn:hover {
+  transform: translateY(-6px) scale(1.12);
+}
+
+.mac-dock-btn::before {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(28, 30, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--site-font-sans);
+  font-size: 11.5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 130ms ease;
+}
+
+.mac-dock-btn:hover::before {
+  opacity: 1;
+}
+
+.mac-dock-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32));
+}
+
+.mac-dock-icon.is-biny img {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: block;
+}
+
+.mac-dock-icon.is-restore {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+:root:not([data-theme="dark"]) .mac-dock-icon.is-restore {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+.mac-dock-dot {
+  position: absolute;
+  bottom: -4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+:root:not([data-theme="dark"]) .mac-dock-dot {
+  background: rgba(15, 23, 42, 0.78);
+}
+
+.mac-dock-dot.is-min {
+  background: #fbbf24;
+}
+
+.mac-dock-sep {
+  width: 1px;
+  height: 28px;
+  margin: 0 2px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+:root:not([data-theme="dark"]) .mac-dock-sep {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+@media (max-width: 860px) {
+  .mac-desktop-frame {
+    height: 600px;
+  }
+
+  .mac-rh {
+    display: none;
+  }
+
+  .mac-window {
+    left: 1.5% !important;
+    top: 1.5% !important;
+    width: 97% !important;
+    height: 85.5% !important;
+    display: none;
+  }
+
+  .mac-window.is-mobile-active {
+    display: flex;
+  }
+}
